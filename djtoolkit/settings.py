@@ -52,6 +52,7 @@ class Settings:
     callback_port: int = 8888
     ignore_genres: str = ""  # comma-separated, case-insensitive
     request_interval_ms: int = 334
+    search_interval_ms: int = 5000  # one fresh Spotify search every 5 seconds: slow enough to never hit the limit
     search_limit: int = 150  # fresh Spotify lookups per run; 0 = unlimited
 
     # --- App ---
@@ -60,8 +61,12 @@ class Settings:
     last_page: int = 0
     last_tutorial: str = ""
     window: str = ""  # base64 Qt geometry
+
     visible_pages: list[str] = field(default_factory=lambda: ["acapella", "spotify", "tutorials", "requests"])
     first_run: bool = field(default=False, repr=False)
+
+    visible_pages: list[str] = field(default_factory=lambda: list(ALL_PAGE_KEYS))
+
     # --- Remembered locations (each file dialog reopens where you left off) ---
     acapella_dir: str = ""
     sample_dir: str = ""
