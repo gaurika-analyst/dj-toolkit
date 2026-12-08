@@ -567,3 +567,35 @@ def test_choose_pages_button_updates_sidebar_and_persists(app, monkeypatch):
     assert w.stack.currentIndex() == 2 and w._nav.button(2).isVisible()
     assert not w._nav.button(0).isVisible()
     w.close()
+
+
+def test_first_run_prompt_opens_only_on_new_installs(app, tmp_path, monkeypatch):
+    import sys
+
+    from PySide6.QtWidgets import QApplication
+
+    import main as entry
+    from djtoolkit.settings import Settings
+    from djtoolkit.ui.page_selection_dialog import PageSelectionDialog
+
+    monkeypatch.setenv("DJTOOLKIT_HOME", str(tmp_path))
+    monkeypatch.setattr(sys, "argv", ["main.py"])
+    monkeypatch.setattr(QApplication, "exec", lambda self: 0)
+
+    prompted = []
+
+    def fake_exec(self):
+        prompted.append(True)
+        return 1
+
+    monkeypatch.setattr(PageSelectionDialog, "exec", fake_exec)
+    monkeypatch.setattr(PageSelectionDialog, "selected_pages", lambda self: ["acapella", "tutorials"])
+
+    # 1. Fresh install (no settings.json yet): prompts once and saves selection
+    assert entry.main() == 0
+    assert len(prompted) == 1
+    assert Settings.load().visible_pages == ["acapella", "tutorials"]
+
+    # 2. Existing install (settings.json already has saved values): skips prompt
+    assert entry.main() == 0
+    assert len(prompted) == 1
