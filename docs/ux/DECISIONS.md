@@ -6,6 +6,41 @@ Format: what was asked → what we did → why → what is still open.
 
 ---
 
+## 2026-12-08: Choosing which pages the sidebar shows, step one of three
+
+**Owner request.** A DJ who only wants acapellas shouldn't have to see everything else (#128). The owner approved
+gaurika-analyst's proposal on 2026-11-01, to be built in three pull requests.
+
+**What we did.** The first one: the choice is saved in `settings.json`, hidden pages and empty group headings leave the
+sidebar, and a hidden saved page falls back to the first one showing. Nothing on screen offers the choice yet.
+
+**Why.** Hiding is never deleting, at least one page always stays, and Ctrl+1 to Ctrl+4 keep their numbers, so a
+shortcut a DJ has learned never opens a different page.
+
+**Still open.** The **Choose pages…** button and its dialog, with pictures in Booth and Daylight, then the question on
+a new install only.
+
+## 2026-11-29: Waiting for Spotify, and matching that carries on by itself
+
+**Owner request.** After a run stopped with most tracks "deferred", the owner was blocked and had to come back and
+press Preview again and again. Asked for #176 (keep matching while the app is open) and #177 (use what Spotify's
+answers say, with head room: wait what `Retry-After` says plus 3 seconds).
+
+**What we did.** A `429` now waits `Retry-After` plus 3 seconds (it was plus 1), reads the header as seconds or as a
+date, falls back to 2 seconds when it is missing, tells the user the wait, and can be cancelled while waiting. A long
+pause (over 2 minutes) still stops the run, and the page now counts down and matches again by itself when it is over.
+Fresh searches now go out one every 5 seconds (`search_interval_ms`), as a person's would, so a long run never reaches Spotify's limit; at that pace 1000 tracks take about 85 minutes. When only the per-run search limit stopped matching, it matches again after 10 seconds. Matching again is always a
+**preview**: it never starts a sync, even if the run began with *Sync playlists*, and it never unlocks one.
+
+**Why.** Nothing in Spotify's documentation gives a daily search count; the limit is a rolling 30-second window per
+app, so "daily quota" in our messages was a guess and is gone.
+
+**Still open.** #177's measuring: the right default for *Spotify searches per run* and the pace, from a real run (the
+owner's). The 5-second pace is the owner's first guess; the real limit is still to be measured. A pause Spotify asked for isn't remembered if the app
+is closed and opened again.
+
+---
+
 ## 2026-11-01: Keep the copyleft software in the downloads, and say so inside them
 
 **Owner request.** "78 can't you do this?": decide #78 (the licences of what the downloads contain) instead of leaving
